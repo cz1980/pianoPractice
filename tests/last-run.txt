@@ -3,7 +3,7 @@ Canon · score rendered and 80 targets
 Windows MIDI · 3- Steinberg UR22C-1, X8pro · opened none
 72 BPM and four preparation beats
 Native piano output ready
-Low latency piano engine · asio 512 frames
+Low latency piano engine · shared-lowlatency 970 frames
 Piano engine stays alive while playing
 Wrong note does not advance
 Chord needs simultaneous held pitches

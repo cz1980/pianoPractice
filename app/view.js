@@ -24,6 +24,53 @@ function toast(s) {
   clearTimeout(toastId)
   toastId = setTimeout(() => ($('toast').hidden = true), 3700)
 }
+// Verovio only draws accidentals when MusicXML carries an explicit <accidental>;
+// a bare <alter> becomes accid.ges (playback only). Fill in visible accidentals
+// from key signatures and per-measure accidental state before rendering.
+function addAccidentals(root) {
+  const sharps = 'FCGDAEB',
+    flats = 'BEADGCF',
+    names = { '-2': 'flat-flat', '-1': 'flat', 0: 'natural', 1: 'sharp', 2: 'double-sharp' },
+    values = { 'flat-flat': -2, flat: -1, natural: 0, sharp: 1, 'double-sharp': 2 }
+  const after = ['time-modification', 'stem', 'notehead', 'notehead-text', 'staff', 'beam', 'notations', 'lyric', 'play', 'listen']
+  for (const part of all(root, 'part')) {
+    let key = {}
+    for (const m of all(part, 'measure')) {
+      const state = new Map()
+      for (const c of [...m.children]) {
+        if (c.localName === 'attributes') {
+          const k = q(c, 'key > fifths')
+          if (k) {
+            const f = Number(k.textContent.trim()) || 0
+            key = {}
+            for (let i = 0; i < Math.abs(f); i++) key[(f > 0 ? sharps : flats)[i]] = f > 0 ? 1 : -1
+            state.clear()
+          }
+          continue
+        }
+        if (c.localName !== 'note') continue
+        const p = q(c, 'pitch')
+        if (!p) continue
+        const id = val(c, 'staff', '1') + ':' + val(p, 'step') + val(p, 'octave', '4')
+        const alter = Number(val(p, 'alter', 0)) || 0
+        const acc = q(c, 'accidental')
+        if (acc) {
+          const v = values[acc.textContent.trim()]
+          if (v !== undefined) state.set(id, v)
+          continue
+        }
+        const cur = state.has(id) ? state.get(id) : key[val(p, 'step')] || 0
+        const tied = !!q(c, 'tie[type=stop],tied[type=stop]') && !q(c, 'tie[type=start],tied[type=start]')
+        if (alter !== cur && !tied && names[String(alter)]) {
+          const el = root.createElement('accidental')
+          el.textContent = names[String(alter)]
+          c.insertBefore(el, [...c.children].find((n) => after.includes(n.localName)) || null)
+        }
+        state.set(id, alter)
+      }
+    }
+  }
+}
 class ScoreView {
   constructor() {
     this.vrv = new verovio.toolkit()
@@ -57,6 +104,7 @@ class ScoreView {
     all(copy, 'note').forEach((n, i) => n.setAttribute('id', 'sdn' + i))
     all(q(copy, 'part'), 'measure').forEach((m, i) => m.setAttribute('id', 'sdm' + i))
     all(copy, 'credit,defaults > page-layout').forEach((n) => n.remove())
+    addAccidentals(copy)
     const v = this.vrv
     v.setOptions({
       inputFrom: 'musicxml',

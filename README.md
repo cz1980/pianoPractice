@@ -2,7 +2,27 @@
 
 Windows 离线应用。双击根目录的 **ScoreDesk.exe**。首次启动载入《Canon in D》。拖入 .musicxml、.xml 或 .mxl 即可导入，支持多首曲目和最近练习列表。
 
-[练习工作台](examples/Studio.png) · [左右手分键](examples/Hands.png) · [小节高亮同步](examples/Transition.png) · [练习报告](examples/Report.png)
+## 界面预览
+
+**练习工作台** — 乐谱跟随、实时反馈、虚拟琴键与练习控制集中在同一屏：
+
+![练习工作台](examples/Studio.png)
+
+**左右手分键** — 节奏模式下用颜色和汉字标出双手目标键：
+
+![左右手分键](examples/Hands.png)
+
+**小节高亮同步** — 绿框跟随目标音符切换小节，右侧实时显示正确率：
+
+![小节高亮同步](examples/Transition.png)
+
+**预备拍** — 节拍练习开始时中央显示预备拍倒计时：
+
+![预备拍](examples/Count.png)
+
+**练习报告** — 整体与分项正确率、错误小节和练习历史：
+
+![练习报告](examples/Report.png)
 
 ## 练习工作台
 
