@@ -1,0 +1,21 @@
+# 旧版归档（含 torch 大模型，约 1.3GB）
+_archive/
+
+# Electron 运行时（electron.exe 210MB，超过 GitHub 100MB 单文件限制）
+runtime/
+
+# 依赖包（npm install 可恢复）
+node_modules/
+
+# 临时文件与测试截图
+tmp/
+
+# 编译中间产物
+*.obj
+*.pdb
+*.ilk
+*.exp
+native/PianoEngine/obj/
+
+# 嵌套仓库的 Git 元数据
+native/vst3sdk/.git/
