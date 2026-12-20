@@ -1,0 +1,60 @@
+OK · 59 checks
+Canon · score rendered and 80 targets
+Windows MIDI · 3- Steinberg UR22C-1, X8pro · opened none
+72 BPM and four preparation beats
+Native piano output ready
+Low latency piano engine · asio 512 frames
+Piano engine stays alive while playing
+Wrong note does not advance
+Chord needs simultaneous held pitches
+Chord completed and first-attempt penalty retained
+Independent hand cursors
+Any key rhythm merges simultaneous attacks
+Wrong trigger and extra presses isolated
+Missing left hand is detected separately
+Tolerance boundary and late pitch
+Early correct pitch and on-time wrong pitch
+Separate pitch and rhythm scores
+Stray chord pitch never consumes next target
+Full mode clock advances even in silence
+Rest, dotted chord, repeated pitch, 6/8, meter change and tie
+Reattack ties at start of excerpt
+Custom meter accents span written bar lines
+Right-hand excerpt
+Left-hand excerpt
+Velocity, duplicate messages, note off, repeated note
+Native packed input and stale device rejection
+Disconnect releases stuck keys
+Upgrade 250 ms and original rhythm bindings
+Remember manual preferences
+Review at zero delay leaves original intact
+Right-hand key marker
+Bar frame and blue note move together at the 4 to 5 transition
+75 BPM right hand · quarter and eighth notes
+C3 and C5 markers
+Separate left/right rhythm hits
+Compensation warning
+Late input grace does not leave the display behind
+Reset compensation
+MIDI-only compensation applied once
+Early stray tap does not mask a correct beat
+AudioContext count-in
+Paused clock
+Resume
+Manual stop stays in studio
+Live red marker
+Live green marker
+Complete practice stays in studio and saves report
+Reports open only by request
+History stored
+Replay recorded inputs
+Jump to wrong bar and set loop
+Silent metronome and adaptive looping
+Loop restarts at adjusted tempo
+Stopping a loop stays in studio
+Piano replay starts
+Piano replay can be cancelled safely
+Stopped replay completes cleanup
+MXL multi-page import
+Automatic page turn
+Scroll to current measure

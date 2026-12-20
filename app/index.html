@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; connect-src 'none'; base-uri 'none'"
+    />
+    <title>ScoreDesk · 钢琴练习室</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="../node_modules/lucide/dist/umd/lucide.min.js"></script>
+    <script defer src="../node_modules/fflate/umd/index.js"></script>
+    <script defer src="../node_modules/verovio/dist/verovio-toolkit-wasm.js"></script>
+    <script defer src="score.js"></script>
+    <script defer src="practice.js"></script>
+    <script defer src="devices.js"></script>
+    <script defer src="view.js"></script>
+    <script defer src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icon.png" />ScoreDesk</div>
+      <nav>
+        <button data-page="library"><i data-lucide="library"></i>乐谱库</button
+        ><button data-page="studio" class="active"><i data-lucide="piano"></i>练习工作台</button
+        ><button data-page="reports"><i data-lucide="chart-no-axes-combined"></i>练习报告</button>
+      </nav>
+      <div class="spacer"></div>
+      <button id="connection"><em></em><span id="connectionText">检测 MIDI</span></button>
+      <button id="import"><i data-lucide="folder-open"></i>导入乐谱</button>
+    </header>
+    <main id="studio">
+      <aside id="settings">
+        <fieldset id="controls">
+          <h3>练习模式</h3>
+          <div id="mode" class="choices tall">
+            <button data-value="rhythm"><i data-lucide="audio-lines"></i>节奏</button
+            ><button data-value="note"><i data-lucide="music-2"></i>音符</button
+            ><button data-value="full" class="chosen"><i data-lucide="layers"></i>综合</button>
+          </div>
+          <p id="hint"></p>
+          <div class="choices" id="hand">
+            <button data-value="L">左手</button><button data-value="both" class="chosen">双手</button
+            ><button data-value="R">右手</button>
+          </div>
+          <label id="chordRow">双手分别推进<input type="checkbox" id="independent" /></label>
+          <div id="rhythmRow">
+            <label>左右手分键<input type="checkbox" id="split" checked /></label>
+            <div id="bindings">
+              <label>左手<select id="L"></select></label><label>右手<select id="R"></select></label>
+            </div>
+          </div>
+          <hr />
+          <h3>
+            <i data-lucide="timer"></i>节拍器<span class="spacer"></span
+            ><input type="checkbox" id="sound" checked title="节拍声音" />
+          </h3>
+          <div class="speed">
+            <button id="slower"><i data-lucide="minus"></i></button>
+            <div><input id="bpm" type="number" min="30" max="240" value="72" /> BPM</div>
+            <button id="faster"><i data-lucide="plus"></i></button>
+          </div>
+          <input type="range" min="30" max="240" id="slider" value="72" />
+          <label
+            >拍号<select id="meter">
+              <option value="">跟随乐谱</option>
+              <option>2/4</option>
+              <option>3/4</option>
+              <option>4/4</option>
+              <option>5/4</option>
+              <option>3/8</option>
+              <option>6/8</option>
+              <option>9/8</option>
+              <option>12/8</option>
+            </select></label
+          >
+          <label
+            >预备拍<select id="lead">
+              <option value="1">1 小节</option>
+              <option value="2">2 小节</option>
+              <option value="0">关闭</option>
+            </select></label
+          >
+          <label>首拍重音<input type="checkbox" id="accent" checked /></label
+          ><label>练习中保留声音<input type="checkbox" id="keep" checked /></label>
+          <label id="tolRow"
+            >时间容差<select id="tol">
+              <option value="50">± 50 ms</option>
+              <option value="100">± 100 ms</option>
+              <option value="150" selected>± 150 ms</option>
+              <option value="200">± 200 ms</option>
+              <option value="250">± 250 ms</option>
+            </select></label
+          >
+          <hr />
+          <h3><i data-lucide="repeat-2"></i>练习范围<button id="all" class="link">全曲</button></h3>
+          <div class="range">
+            <input id="from" type="number" min="1" value="1" />至<input
+              id="to"
+              type="number"
+              min="1"
+              value="8"
+            />小节
+          </div>
+          <label>循环练习<input type="checkbox" id="loop" /></label
+          ><label id="adaptRow">按成绩调整速度<input type="checkbox" id="adapt" /></label>
+        </fieldset>
+        <hr />
+        <h3>
+          <i data-lucide="cable"></i>MIDI 输入<button id="refresh" class="link" title="检测设备">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </h3>
+        <select id="ports"></select>
+        <label title="一般保持 0 ms。仅在已测出固定偏差时调整。"
+          >延迟补偿 (ms)<input id="delay" type="number" min="-250" max="250" value="0"
+        /></label>
+        <p id="delayInfo" hidden></p>
+        <button id="resetDelay" hidden>恢复 0 ms</button>
+        <label title="关闭可静音；连接带内置音源的电钢琴时可避免重音"
+          >钢琴音色<input id="monitor" type="checkbox" checked
+        /></label>
+        <label title="优先使用已安装的 Pianoteq 9 VST3，失败时自动回退"
+          >发声引擎<select id="engine">
+            <option value="auto">自动 · Pianoteq</option>
+            <option value="pianoteq">Pianoteq 9</option>
+            <option value="gm">Windows GM</option>
+          </select></label>
+        <small id="soundEngine">检测钢琴音色…</small>
+      </aside>
+      <section id="workspace">
+        <div class="transport">
+          <button id="play" class="primary"><i data-lucide="play"></i>开始练习</button
+          ><button id="stop" title="结束本轮并留在工作台"><i data-lucide="square"></i></button
+          ><button id="restart" title="重新开始"><i data-lucide="rotate-ccw"></i></button>
+          <div class="divider"></div>
+          <span id="position"></span><span id="tempo"></span><span class="spacer"></span>
+          <div id="dots"></div>
+          <time id="clock">00:00</time>
+        </div>
+        <div id="progress"><div></div></div>
+        <div id="middle">
+          <div id="scoreArea">
+            <div class="tools">
+              <i data-lucide="music"></i><strong id="song"></strong><span class="spacer"></span
+              ><button id="minus" title="缩小"><i data-lucide="minus"></i></button
+              ><button id="zoom" title="还原缩放">100%</button
+              ><button id="plus" title="放大"><i data-lucide="plus"></i></button>
+              <div class="divider"></div>
+              <button id="layout" title="切换连续或整页显示">连续</button>
+              <button id="follow" class="chosen"><i data-lucide="scan-line"></i>跟随</button>
+            </div>
+            <div id="viewport">
+              <div id="paper">
+                <div id="heading">
+                  <div id="title"></div>
+                  <div id="composer"></div>
+                </div>
+                <div id="sheets"></div>
+              </div>
+            </div>
+            <div id="paging" hidden>
+              <button id="back">‹</button><span id="pageNo"></span><button id="next">›</button>
+            </div>
+            <div id="countdown" hidden></div>
+          </div>
+          <aside id="stats">
+            <h3>实时反馈<span class="spacer"></span><small id="phase">未开始</small></h3>
+            <div id="ring">
+              <div><strong id="accuracy">—</strong>正确率</div>
+            </div>
+            <div class="data"><span>已完成</span><b id="done"></b></div>
+            <div class="data"><span>练习进度</span><b id="percent"></b></div>
+            <hr />
+            <h3>当前目标</h3>
+            <div class="target right"><span>右手</span><b id="right"></b></div>
+            <div class="target left"><span>左手</span><b id="left"></b></div>
+            <hr />
+            <div class="data">
+              <span><em class="green"></em>正确</span><b id="correct">0</b>
+            </div>
+            <div class="data">
+              <span><em class="red"></em>错误</span><b id="errors">0</b>
+            </div>
+            <div class="data">
+              <span><em class="orange"></em>漏弹</span><b id="miss">0</b>
+            </div>
+            <div class="data">
+              <span><em></em>多弹</span><b id="extra">0</b>
+            </div>
+          </aside>
+        </div>
+        <section id="keysPanel">
+          <div class="keyboardInfo">
+            <i data-lucide="piano"></i><strong id="pressed">等待输入</strong><span id="velocity"></span
+            ><span class="spacer"></span><b id="feedback"></b><span id="offset"></span
+            ><button id="help"><i data-lucide="keyboard"></i>电脑键盘</button>
+          </div>
+          <div id="keyboard"></div>
+        </section>
+      </section>
+    </main>
+    <section id="library" class="content" hidden></section>
+    <section id="reports" class="content" hidden></section>
+    <dialog id="dialog"></dialog>
+    <div id="toast" hidden></div>
+  </body>
+</html>
